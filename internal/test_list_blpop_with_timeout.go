@@ -102,5 +102,15 @@ func testPushBeforeTimeout(stageHarness *test_case_harness.TestCaseHarness) erro
 		return err
 	}
 
-	return blockingClientGroupTestCase.AssertResponses(logger)
+	if err := blockingClientGroupTestCase.AssertResponses(logger); err != nil {
+		return err
+	}
+
+	lrangeTestCase := test_cases.SendCommandTestCase{
+		Command:   "LRANGE",
+		Args:      []string{listKey, "0", "-1"},
+		Assertion: resp_assertions.NewOrderedBulkStringArrayAssertion([]string{}),
+	}
+
+	return lrangeTestCase.Run(clients[1], logger)
 }
