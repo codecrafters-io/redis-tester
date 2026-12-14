@@ -2,6 +2,7 @@ package internal
 
 import (
 	"github.com/codecrafters-io/redis-tester/internal/redis_executable"
+	"github.com/codecrafters-io/redis-tester/internal/resp_assertions"
 	"github.com/codecrafters-io/redis-tester/internal/test_cases"
 	"github.com/codecrafters-io/tester-utils/random"
 	"github.com/codecrafters-io/tester-utils/test_case_harness"
@@ -38,5 +39,23 @@ func testPubSubSubscribe2(stageHarness *test_case_harness.TestCaseHarness) error
 		subscribeTestCase.AddSubscription(secondClient, c)
 	}
 
-	return subscribeTestCase.RunSubscribe(logger)
+	if err := subscribeTestCase.RunSubscribe(logger); err != nil {
+		return err
+	}
+
+	// Subscribing again to a channel the client is already on leaves its count unchanged. It's the first channel,
+	// so a server that only checks the latest subscription fails too.
+	for _, client := range clients {
+		channel := channels[0]
+		resubscribeTestCase := test_cases.SendCommandTestCase{
+			Command:   "SUBSCRIBE",
+			Args:      []string{channel},
+			Assertion: resp_assertions.NewSubscribeResponseAssertion(channel, channelsCount),
+		}
+		if err := resubscribeTestCase.Run(client, logger); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
