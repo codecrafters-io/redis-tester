@@ -7,8 +7,9 @@ import (
 )
 
 type UnsubscribeTestCase struct {
-	Channel                                 string
-	ExpectedSubscriberCountAfterUnsubscribe int
+	Channel string
+	// How many channels the unsubscribing client is still subscribed to.
+	ExpectedChannelCountAfterUnsubscribe int
 }
 
 func (t *UnsubscribeTestCase) Run(client *instrumented_resp_connection.InstrumentedRespConnection, logger *logger.Logger) error {
@@ -18,7 +19,7 @@ func (t *UnsubscribeTestCase) Run(client *instrumented_resp_connection.Instrumen
 		Assertion: resp_assertions.NewOrderedArrayAssertion([]resp_assertions.RESPAssertion{
 			resp_assertions.NewBulkStringAssertion("unsubscribe"),
 			resp_assertions.NewBulkStringAssertion(t.Channel),
-			resp_assertions.NewIntegerAssertion(t.ExpectedSubscriberCountAfterUnsubscribe),
+			resp_assertions.NewIntegerAssertion(t.ExpectedChannelCountAfterUnsubscribe),
 		}),
 	}
 

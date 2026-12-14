@@ -65,6 +65,16 @@ func (t *SubscriberGroupTestCase) GetSubscriberCount(channel string) int {
 	return total
 }
 
+// GetChannelCount returns how many channels the client is subscribed to, which is what UNSUBSCRIBE replies with.
+func (t *SubscriberGroupTestCase) GetChannelCount(client *instrumented_resp_connection.InstrumentedRespConnection) int {
+	for _, subscriber := range t.subscribers {
+		if subscriber.Client == client {
+			return len(subscriber.Channels)
+		}
+	}
+	return 0
+}
+
 func (t *SubscriberGroupTestCase) RunSubscribe(logger *logger.Logger) error {
 	for _, subscriber := range t.subscribers {
 		subscribeTestCase := MultiCommandTestCase{}
