@@ -22,13 +22,13 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 
-# Install Redis (pinned to 8.4 for CI stability)
-RUN curl -fsSL https://packages.redis.io/gpg | gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg \
+# Install Redis (pinned to 8.12 for CI stability)
+RUN curl -fsSL https://packages.redis.io/keys/deb | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg \
     && chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/redis.list \
-    && echo 'Package: redis*' > /etc/apt/preferences.d/redis-8.4.pref \
-    && echo 'Pin: version 6:8.4*' >> /etc/apt/preferences.d/redis-8.4.pref \
-    && echo 'Pin-Priority: 1000' >> /etc/apt/preferences.d/redis-8.4.pref \
+    && echo 'Package: redis*' > /etc/apt/preferences.d/redis-8.12.pref \
+    && echo 'Pin: version 6:8.12*' >> /etc/apt/preferences.d/redis-8.12.pref \
+    && echo 'Pin-Priority: 1000' >> /etc/apt/preferences.d/redis-8.12.pref \
     && apt-get update \
     && apt-get install -y redis \
     && rm -rf /var/lib/apt/lists/*

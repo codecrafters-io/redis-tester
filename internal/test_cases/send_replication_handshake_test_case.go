@@ -3,12 +3,18 @@ package test_cases
 import (
 	"bytes"
 	"fmt"
+	"strconv"
 
 	"github.com/codecrafters-io/redis-tester/internal/instrumented_resp_connection"
 	resp_value "github.com/codecrafters-io/redis-tester/internal/resp/value"
 	"github.com/codecrafters-io/redis-tester/internal/resp_assertions"
 	"github.com/codecrafters-io/tester-utils/logger"
 	rdb_parser "github.com/hdt3213/rdb/parser"
+)
+
+const (
+	rdbParserMaxVersion    = 12
+	maxSupportedRDBVersion = 17
 )
 
 // SendReplicationHandshakeTestCase is a test case where we connect to a master
@@ -93,13 +99,7 @@ func (t SendReplicationHandshakeTestCase) RunReceiveRDBStep(client *instrumented
 		return err
 	}
 
-	// We don't care about the contents of the RDB file, we just want to make sure the file was valid
-	processRedisObject := func(_ rdb_parser.RedisObject) bool {
-		return true
-	}
-
-	decoder := rdb_parser.NewDecoder(bytes.NewReader(rdbFileBytes))
-	if err = decoder.Parse(processRedisObject); err != nil {
+	if err = validateRDBFile(rdbFileBytes); err != nil {
 		return fmt.Errorf("Invalid RDB file: %v", err)
 	}
 
@@ -111,4 +111,38 @@ func (t SendReplicationHandshakeTestCase) RunReceiveRDBStep(client *instrumented
 
 	clientLogger.Successf("Received RDB file")
 	return nil
+}
+
+// validateRDBFile validates the structure of an RDB payload.
+// github.com/hdt3213/rdb caps header versions at 12, while Redis 8.6-8.12 emit
+// RDB versions 13-17 using the same header, aux-field, and EOF layout for empty
+// RDB files. Normalize supported versions > 12 to 12 on a copy before parsing.
+func validateRDBFile(rdbFileBytes []byte) error {
+	parseBytes := rdbFileBytes
+	if len(rdbFileBytes) >= 9 && bytes.Equal(rdbFileBytes[:5], []byte("REDIS")) {
+		allDigits := true
+		for _, b := range rdbFileBytes[5:9] {
+			if b < '0' || b > '9' {
+				allDigits = false
+				break
+			}
+		}
+		if allDigits {
+			version, err := strconv.Atoi(string(rdbFileBytes[5:9]))
+			if err == nil && version > rdbParserMaxVersion && version <= maxSupportedRDBVersion {
+				normalized := make([]byte, len(rdbFileBytes))
+				copy(normalized, rdbFileBytes)
+				copy(normalized[5:9], "0012")
+				parseBytes = normalized
+			}
+		}
+	}
+
+	// We don't care about the contents of the RDB file, we just want to make sure the file was valid
+	processRedisObject := func(_ rdb_parser.RedisObject) bool {
+		return true
+	}
+
+	decoder := rdb_parser.NewDecoder(bytes.NewReader(parseBytes))
+	return decoder.Parse(processRedisObject)
 }
