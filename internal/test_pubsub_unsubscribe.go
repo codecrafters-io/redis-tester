@@ -55,13 +55,24 @@ func testPubSubUnsubscribe(stageHarness *test_case_harness.TestCaseHarness) erro
 		return err
 	}
 
-	// unsubscribe
+	// client-1 unsubscribes from channels[1]
 	subscriberGroupTestCase.RemoveSubscription(clients[0], channels[1])
 	unsubscribeTestCase := test_cases.UnsubscribeTestCase{
-		Channel:                                 channels[1],
-		ExpectedSubscriberCountAfterUnsubscribe: subscriberGroupTestCase.GetSubscriberCount(channels[1]),
+		Channel:                              channels[1],
+		ExpectedChannelCountAfterUnsubscribe: subscriberGroupTestCase.GetChannelCount(clients[0]),
 	}
 	if err := unsubscribeTestCase.Run(clients[0], logger); err != nil {
+		return err
+	}
+
+	// client-2 unsubscribes from channels[0], which it isn't subscribed to, so its count stays at 2.
+	// The count of clients still on channels[0] is 1, so a reply with that count fails here.
+	subscriberGroupTestCase.RemoveSubscription(clients[1], channels[0])
+	unsubscribeTestCase2 := test_cases.UnsubscribeTestCase{
+		Channel:                              channels[0],
+		ExpectedChannelCountAfterUnsubscribe: subscriberGroupTestCase.GetChannelCount(clients[1]),
+	}
+	if err := unsubscribeTestCase2.Run(clients[1], logger); err != nil {
 		return err
 	}
 

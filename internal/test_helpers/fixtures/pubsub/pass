@@ -268,6 +268,11 @@ Debug = true
 [33m[tester::#ZE9] [client-1] [0m[36mReceived bytes: "*3\r\n$11\r\nunsubscribe\r\n$10\r\nstrawberry\r\n:1\r\n"[0m
 [33m[tester::#ZE9] [client-1] [0m[36mReceived RESP array: ["unsubscribe", "strawberry", 1][0m
 [33m[tester::#ZE9] [client-1] [0m[92m✔︎ Received ["unsubscribe", "strawberry", 1][0m
+[33m[tester::#ZE9] [client-2] [0m[94m> UNSUBSCRIBE apple[0m
+[33m[tester::#ZE9] [client-2] [0m[36mSent bytes: "*2\r\n$11\r\nUNSUBSCRIBE\r\n$5\r\napple\r\n"[0m
+[33m[tester::#ZE9] [client-2] [0m[36mReceived bytes: "*3\r\n$11\r\nunsubscribe\r\n$5\r\napple\r\n:2\r\n"[0m
+[33m[tester::#ZE9] [client-2] [0m[36mReceived RESP array: ["unsubscribe", "apple", 2][0m
+[33m[tester::#ZE9] [client-2] [0m[92m✔︎ Received ["unsubscribe", "apple", 2][0m
 [33m[tester::#ZE9] [client-3] [0m[94m> PUBLISH strawberry mango[0m
 [33m[tester::#ZE9] [client-3] [0m[36mSent bytes: "*3\r\n$7\r\nPUBLISH\r\n$10\r\nstrawberry\r\n$5\r\nmango\r\n"[0m
 [33m[tester::#ZE9] [client-3] [0m[36mReceived bytes: ":1\r\n"[0m
